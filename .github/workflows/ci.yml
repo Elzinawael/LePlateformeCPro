@@ -49,22 +49,39 @@ jobs:
         run: |
           node <<'NODE'
           (async () => {
-            const url = process.env.CONDUIPRO_PREVIEW_URL.replace(/\/$/, "") + "/login";
+            const base = process.env.CONDUIPRO_PREVIEW_URL.replace(/\/$/, "");
+            const loginUrl = base + "/login";
+            const apiUrl = base + "/api/school/students";
             for (let attempt = 1; attempt <= 36; attempt += 1) {
               try {
-                const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
-                const html = await response.text();
-                if (response.ok && html.includes("Bienvenue !") && html.includes("ConduiPRO")) {
-                  console.log("Hostinger preview is ready:", url);
-                  return;
+                const pageResponse = await fetch(loginUrl, { headers: { "cache-control": "no-cache" } });
+                const html = await pageResponse.text();
+                if (pageResponse.ok && html.includes("Bienvenue !") && html.includes("ConduiPRO")) {
+                  const apiResponse = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                      Origin: base,
+                      "Sec-Fetch-Site": "same-origin",
+                      "Content-Type": "application/json",
+                      "cache-control": "no-cache"
+                    },
+                    body: "{}"
+                  });
+                  if (apiResponse.status === 401) {
+                    console.log("Hostinger preview and proxy-aware API guard are ready:", base);
+                    return;
+                  }
+                  const body = await apiResponse.text();
+                  console.log("Waiting for the new API guard:", apiResponse.status, body.slice(0, 160), "attempt", attempt);
+                } else {
+                  console.log("Preview page not ready yet:", pageResponse.status, "attempt", attempt);
                 }
-                console.log("Preview not ready yet:", response.status, "attempt", attempt);
               } catch (error) {
                 console.log("Preview is not reachable yet:", String(error), "attempt", attempt);
               }
               await new Promise((resolve) => setTimeout(resolve, 10_000));
             }
-            throw new Error("Hostinger preview did not become ready within six minutes.");
+            throw new Error("Hostinger preview did not serve the updated same-origin API guard within six minutes.");
           })().catch((error) => {
             console.error(error);
             process.exit(1);
