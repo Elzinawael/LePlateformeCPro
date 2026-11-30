@@ -23,6 +23,7 @@ Cette checklist sert à vérifier les parcours de la première version après d�
 - [ ] Se connecter avec le mot de passe temporaire et confirmer que le changement est imposé avant l’accès au portail.
 - [ ] Vérifier qu’un appel de finalisation sans nouveau mot de passe ou avec moins de 10 caractères est refusé.
 - [ ] Définir un nouveau mot de passe valide, vérifier l’accès au portail, puis confirmer que l’ancien mot de passe temporaire ne fonctionne plus.
+- [ ] Vérifier que `npm test` réussit avant le déploiement.
 - [ ] Depuis le dossier élève, réinitialiser le mot de passe avec un propriétaire de l'école.
 - [ ] Vérifier que les nouveaux identifiants sont affichés une seule fois et peuvent être copiés.
 - [ ] Confirmer que le nouvel accès impose un changement de mot de passe à la prochaine connexion.
