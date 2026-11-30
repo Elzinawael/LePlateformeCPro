@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isValidCourseRequestStatus } from "@/lib/workflows/validation.mjs";
 
 export async function processCourseRequest(formData:FormData):Promise<void> {
   const supabase=await createSupabaseServerClient();
@@ -21,7 +22,7 @@ export async function processCourseRequest(formData:FormData):Promise<void> {
   const requestId=String(formData.get("request_id")??"").trim();
   const nextStatus=String(formData.get("status")??"");
   const response=String(formData.get("school_response")??"").trim();
-  if(!requestId||!["processing","approved","rejected"].includes(nextStatus)||response.length>1000) {
+  if(!requestId||!isValidCourseRequestStatus(nextStatus)||response.length>1000) {
     redirect("/school/requests?notice=invalid");
   }
 
