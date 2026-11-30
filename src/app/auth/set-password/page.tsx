@@ -40,7 +40,6 @@ export default function SetPasswordPage() {
     }
     setBusy(true);
     try {
-      const supabase=createSupabaseBrowserClient();
       const finish=await fetch("/api/auth/finish-password-change",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
