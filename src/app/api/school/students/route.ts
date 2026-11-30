@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
+import { makeTemporaryPassword } from "@/lib/auth/temporary-password.mjs";
 import { makeStudentLoginEmail } from "@/lib/auth/identifiers";
 
 export const runtime = "nodejs";
