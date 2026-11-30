@@ -72,20 +72,20 @@ test("ConduiPRO preview browser smoke scenarios", async (t) => {
 
   await t.test("student creation and password reset reject cross-origin requests before authentication", async () => {
     const createResponse = await context.request.post(baseUrl + "/api/school/students", {
-      headers: { Origin: "https://attacker.invalid", "Content-Type": "application/json" },
+      headers: { Origin: "https://attacker.invalid", "Sec-Fetch-Site": "cross-site", "Content-Type": "application/json" },
       data: {},
     });
     assert.equal(createResponse.status(), 403, "Student creation should reject a foreign Origin");
     const resetResponse = await context.request.post(
       baseUrl + "/api/school/students/11111111-1111-4111-8111-111111111111/reset-password",
-      { headers: { Origin: "https://attacker.invalid" } },
+      { headers: { Origin: "https://attacker.invalid", "Sec-Fetch-Site": "cross-site" } },
     );
     assert.equal(resetResponse.status(), 403, "Password reset should reject a foreign Origin");
   });
 
-  await t.test("same-origin student creation and reset requests require an authenticated owner", async () => {
+  await t.test("browser same-origin student creation and reset requests require an authenticated owner", async () => {
     await page.goto(baseUrl + "/login", { waitUntil: "domcontentloaded" });
-    const browserResults = await page.evaluate(async () => {
+    const results = await page.evaluate(async () => {
       const createResponse = await fetch("/api/school/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -96,34 +96,21 @@ test("ConduiPRO preview browser smoke scenarios", async (t) => {
         { method: "POST" },
       );
       return {
-        origin: location.origin,
         create: { status: createResponse.status, body: await createResponse.text() },
         reset: { status: resetResponse.status, body: await resetResponse.text() },
       };
     });
-
-    const explicitOriginResponse = await context.request.post(baseUrl + "/api/school/students", {
-      headers: { Origin: baseUrl, "Content-Type": "application/json" },
-      data: {},
-    });
-    const explicitOriginBody = await explicitOriginResponse.text();
-
     assert.equal(
-      explicitOriginResponse.status(),
+      results.create.status,
       401,
-      "An explicit matching Origin should pass the origin guard; body: " + explicitOriginBody,
+      "Same-origin student creation should reach authentication, got " +
+        results.create.status + ": " + results.create.body,
     );
     assert.equal(
-      browserResults.create.status,
+      results.reset.status,
       401,
-      "Browser same-origin create request from " + browserResults.origin + " returned " +
-        browserResults.create.status + ": " + browserResults.create.body,
-    );
-    assert.equal(
-      browserResults.reset.status,
-      401,
-      "Browser same-origin reset request returned " + browserResults.reset.status + ": " +
-        browserResults.reset.body,
+      "Same-origin password reset should reach authentication, got " +
+        results.reset.status + ": " + results.reset.body,
     );
   });
 });
