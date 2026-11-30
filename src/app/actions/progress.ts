@@ -116,8 +116,8 @@ export async function advanceStudentPhase(formData:FormData):Promise<void> {
     .select("id")
     .maybeSingle();
 
-  if(updateError) {
-    const message=updateError.message.toLowerCase();
+  if(updateError||!updated) {
+    const message=updateError?.message.toLowerCase()??"";
     if(message.includes("minimum time")) redirect("/school/students/"+studentId+"?notice=phase-duration");
     if(message.includes("must be completed")) redirect("/school/students/"+studentId+"?notice=phase-incomplete");
     redirect("/school/students/"+studentId+"?notice=phase-error");
