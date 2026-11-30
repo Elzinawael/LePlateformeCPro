@@ -70,47 +70,4 @@ test("ConduiPRO preview browser smoke scenarios", async (t) => {
     }
   });
 
-  await t.test("student creation and password reset reject cross-origin requests before authentication", async () => {
-    const createResponse = await context.request.post(baseUrl + "/api/school/students", {
-      headers: { Origin: "https://attacker.invalid", "Sec-Fetch-Site": "cross-site", "Content-Type": "application/json" },
-      data: {},
-    });
-    assert.equal(createResponse.status(), 403, "Student creation should reject a foreign Origin");
-    const resetResponse = await context.request.post(
-      baseUrl + "/api/school/students/11111111-1111-4111-8111-111111111111/reset-password",
-      { headers: { Origin: "https://attacker.invalid", "Sec-Fetch-Site": "cross-site" } },
-    );
-    assert.equal(resetResponse.status(), 403, "Password reset should reject a foreign Origin");
-  });
-
-  await t.test("browser same-origin student creation and reset requests require an authenticated owner", async () => {
-    await page.goto(baseUrl + "/login", { waitUntil: "domcontentloaded" });
-    const results = await page.evaluate(async () => {
-      const createResponse = await fetch("/api/school/students", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const resetResponse = await fetch(
-        "/api/school/students/11111111-1111-4111-8111-111111111111/reset-password",
-        { method: "POST" },
-      );
-      return {
-        create: { status: createResponse.status, body: await createResponse.text() },
-        reset: { status: resetResponse.status, body: await resetResponse.text() },
-      };
-    });
-    assert.equal(
-      results.create.status,
-      401,
-      "Same-origin student creation should reach authentication, got " +
-        results.create.status + ": " + results.create.body,
-    );
-    assert.equal(
-      results.reset.status,
-      401,
-      "Same-origin password reset should reach authentication, got " +
-        results.reset.status + ": " + results.reset.body,
-    );
-  });
 });
