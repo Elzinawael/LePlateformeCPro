@@ -71,7 +71,20 @@ export async function POST(request: NextRequest) {
   }
 
   // Updating a password through the Admin API revokes the current session.
-  // The browser signs in again with the new password after this response.
+  // Sign in again on this cookie-aware server client so the new session is
+  // written into this HTTP response for the next middleware request.
+  if (!user.email) {
+    return reply("L’adresse courriel du compte est manquante. Reconnectez-vous.", 400);
+  }
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password,
+  });
+  if (signInError) {
+    console.error("[auth/finish-password-change] fresh sign-in failed", safeErrorDetails(signInError));
+    return reply("Le mot de passe a été mis à jour, mais la nouvelle session n’a pas pu être créée. Reconnectez-vous.", 503);
+  }
+
   return NextResponse.json({ ok: true }, {
     headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache" },
   });
