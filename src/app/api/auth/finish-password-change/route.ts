@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSameOriginRequest } from "@/lib/auth/request-origin";
+import { isSameOriginRequest } from "@/lib/auth/request-origin.mjs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -14,7 +14,11 @@ function reply(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOriginRequest(request)) {
+  if (!isSameOriginRequest({
+    origin: request.headers.get("origin"),
+    requestOrigin: request.nextUrl.origin,
+    fetchSite: request.headers.get("sec-fetch-site"),
+  })) {
     return reply("Requête refusée.", 403);
   }
 
