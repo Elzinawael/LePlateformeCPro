@@ -55,7 +55,7 @@ export default function CreateStudentForm({schoolCode}:{schoolCode:string}) {
       <div className="panel-head"><div><h2>Créer un élève et son accès</h2><p>Le dossier, le compte de connexion et le suivi pédagogique sont créés ensemble.</p></div><UserPlus size={19}/></div>
       <div className="student-school-code"><span>Code de connexion de votre école</span><strong>{schoolCode}</strong><small>L&apos;élève devra saisir ce code, son numéro de contrat et son mot de passe pour se connecter.</small></div>
       <form onSubmit={submit} className="students-create-form">
-        <label>Numéro de contrat<input name="contract_number" required maxLength={40} value={contractNumber} onChange={e=>setContractNumber(e.target.value)} placeholder="Ex. CP-2026-0184"/></label>
+        <label>Numéro de contrat<input name="contract_number" required minLength={5} maxLength={40} pattern="[A-Za-z0-9][A-Za-z0-9-]{4,39}" title="5 à 40 caractères : lettres, chiffres et tirets uniquement." value={contractNumber} onChange={e=>setContractNumber(e.target.value.toUpperCase())} placeholder="Ex. CP-2026-0184"/></label>
         <label>Prénom<input name="first_name" required maxLength={100} value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Prénom"/></label>
         <label>Nom<input name="last_name" required maxLength={100} value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Nom"/></label>
         <label>Courriel (facultatif)<input name="email" type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder="eleve@exemple.ca"/></label>
