@@ -3,17 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-function localDateTimeToIso(value:string,offset:number):string|null {
-  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)
-    ||!Number.isInteger(offset)||Math.abs(offset)>840) return null;
-  const sign=offset<=0?"+":"-";
-  const absolute=Math.abs(offset);
-  const hours=String(Math.floor(absolute/60)).padStart(2,"0");
-  const minutes=String(absolute%60).padStart(2,"0");
-  const date=new Date(value+":00"+sign+hours+":"+minutes);
-  return Number.isNaN(date.getTime())?null:date.toISOString();
-}
+import { canCompletePracticalLesson, validatePracticalScheduleInput } from "@/lib/workflows/validation.mjs";
 
 async function requireSchoolOwner() {
   const supabase=await createSupabaseServerClient();
@@ -34,10 +24,11 @@ export async function schedulePracticalLesson(formData:FormData):Promise<void> {
   const localDateTime=String(formData.get("scheduled_at")??"").trim();
   const notes=String(formData.get("notes")??"").trim();
   const offset=Number(formData.get("timezone_offset"));
-  const scheduledAt=localDateTimeToIso(localDateTime,offset);
-
-  if(!progressId||!scheduledAt||notes.length>1000) redirect("/school/practical?notice=invalid");
-  if(new Date(scheduledAt)<=new Date()) redirect("/school/practical?notice=datetime-invalid");
+  const validation=validatePracticalScheduleInput({
+    progressId,localDateTime,timezoneOffset:offset,notes
+  });
+  if(!validation.ok) redirect("/school/practical?notice="+validation.reason);
+  const {scheduledAt}=validation;
 
   const {data:updated,error}=await supabase.from("student_practical_progress").update({
     status:"scheduled",
@@ -72,7 +63,7 @@ export async function completePracticalLesson(formData:FormData):Promise<void> {
     .eq("id",progressId).eq("school_id",schoolId).maybeSingle();
   if(progressError||!progress) redirect("/school/practical?notice=complete-error");
   if(!["scheduled","in_progress"].includes(progress.status)) redirect("/school/practical?notice=complete-state");
-  if(!progress.scheduled_at||new Date(progress.scheduled_at).getTime()>Date.now()) {
+  if(!canCompletePracticalLesson(progress.status,progress.scheduled_at,Date.now())) {
     redirect("/school/practical?notice=complete-future");
   }
 
