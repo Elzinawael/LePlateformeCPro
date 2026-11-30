@@ -108,7 +108,7 @@ export async function advanceStudentPhase(formData:FormData):Promise<void> {
   const targetPhase=schoolPhase?.id??globalPhase?.id;
   if(!targetPhase) redirect("/school/students/"+studentId+"?notice=phase-error");
 
-  const {error:updateError}=await supabase.from("students")
+  const {data:updated,error:updateError}=await supabase.from("students")
     .update({current_phase_id:targetPhase})
     .eq("id",studentId)
     .eq("school_id",membership.school_id)
