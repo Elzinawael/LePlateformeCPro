@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSameOriginRequest } from "@/lib/auth/request-origin";
+import { isSameOriginRequest } from "@/lib/auth/request-origin.mjs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { makeTemporaryPassword } from "@/lib/auth/temporary-password.mjs";
@@ -23,7 +23,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   // The browser UI sends same-origin requests. Reject missing or foreign Origin headers.
-  if (!isSameOriginRequest(request)) {
+  if (!isSameOriginRequest({
+    origin: request.headers.get("origin"),
+    requestOrigin: request.nextUrl.origin,
+    fetchSite: request.headers.get("sec-fetch-site"),
+  })) {
     return reply("Requête refusée.", 403);
   }
 
