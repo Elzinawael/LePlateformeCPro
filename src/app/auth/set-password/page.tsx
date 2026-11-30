@@ -12,13 +12,18 @@ export default function SetPasswordPage() {
   const [checking,setChecking]=useState(true);
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
+  const [email,setEmail]=useState("");
 
   useEffect(()=>{
     let active=true;
     const supabase=createSupabaseBrowserClient();
     supabase.auth.getUser().then(({data,error:authError})=>{
       if(!active) return;
-      if(authError||!data.user) setError("Le lien est expiré ou invalide. Demandez une nouvelle invitation ou réinitialisation.");
+      if(authError||!data.user) {
+        setError("Le lien est expiré ou invalide. Demandez une nouvelle invitation ou réinitialisation.");
+      } else {
+        setEmail(data.user.email??"");
+      }
       setChecking(false);
     });
     return ()=>{active=false;};
@@ -47,8 +52,14 @@ export default function SetPasswordPage() {
       });
       const finishResult=await finish.json();
       if(!finish.ok) throw new Error(finishResult.message??"Impossible de finaliser le changement du mot de passe.");
-      const {data:{user},error:userError}=await supabase.auth.getUser();
-      if(userError||!user) throw new Error("La session n’est plus valide. Reconnectez-vous.");
+      if(!email) throw new Error("Adresse courriel du compte introuvable. Reconnectez-vous.");
+      // The Admin API password update revokes the previous session. Sign in
+      // with the new password to issue a fresh session carrying updated metadata.
+      const {data:signInData,error:signInError}=await supabase.auth.signInWithPassword({email,password});
+      if(signInError||!signInData.user) {
+        throw new Error("Le mot de passe a été mis à jour, mais la reconnexion automatique a échoué. Revenez à la connexion.");
+      }
+      const user=signInData.user;
       const {data:profile,error:profileError}=await supabase.from("profiles").select("account_type").eq("id",user.id).maybeSingle();
       if(profileError) throw profileError;
       const {data:platformAdmin}=await supabase.from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle();
