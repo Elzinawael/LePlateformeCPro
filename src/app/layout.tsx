@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export const metadata: Metadata = {
   title: "ConduiPRO | Gestion d'auto-école",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr" suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang="fr" suppressHydrationWarning><body><div className="cp-global-language"><LanguageSwitcher /></div>{children}</body></html>;
 }
