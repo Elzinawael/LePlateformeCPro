@@ -1,6 +1,7 @@
 -- Structural acceptance checks for a clean, local ConduiPRO database.
 -- Safe to run after: supabase db reset --no-seed
 -- This test deliberately does not require production accounts or production data.
+-- A single DO statement is used because supabase db query prepares one statement per file.
 
 do $$
 declare
@@ -9,6 +10,7 @@ declare
   v_lessons integer;
   v_bucket_private boolean;
   v_table text;
+  v_rls_enabled boolean;
 begin
   if to_regclass('public.platform_admins') is null then
     raise exception 'Platform admin table is missing';
@@ -75,9 +77,22 @@ begin
   if v_bucket_private is distinct from true then
     raise exception 'student-documents storage bucket must exist and remain private';
   end if;
+
+  -- Prove that the public-schema event trigger protects tables created later too.
+  execute 'create table public.__conduipro_rls_auto_enable_check (id integer primary key)';
+
+  select c.relrowsecurity into v_rls_enabled
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relname = '__conduipro_rls_auto_enable_check';
+
+  if v_rls_enabled is distinct from true then
+    raise exception 'The ensure_rls event trigger did not enable RLS on a newly created public table';
+  end if;
+
+  execute 'drop table public.__conduipro_rls_auto_enable_check';
+
+  raise notice 'PASS: migrations, owner/student V1 model, curriculum, RLS, private document storage, and automatic RLS event trigger verified';
 end;
 $$;
-
-select
-  'PASS' as result,
-  'Fresh migrations, owner/student V1 model, curriculum, RLS and private document storage verified.' as details;
