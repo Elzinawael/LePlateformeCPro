@@ -1,0 +1,37 @@
+project_id = "conduipro"
+
+[api]
+enabled = true
+port = 65431
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 65432
+shadow_port = 65430
+major_version = 17
+
+[studio]
+enabled = true
+port = 65433
+
+[local_smtp]
+enabled = true
+port = 65434
+smtp_port = 65435
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://localhost:3000", "http://127.0.0.1:3000"]
+enable_signup = true
+jwt_expiry = 3600
+
+[auth.email]
+enabled = true
+enable_confirmations = false

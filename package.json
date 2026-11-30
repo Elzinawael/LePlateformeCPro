@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test",
+    "test:e2e": "node --test tests/e2e/preview.smoke.mjs",
+    "test:e2e:local": "node --test tests/e2e/local-authenticated.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

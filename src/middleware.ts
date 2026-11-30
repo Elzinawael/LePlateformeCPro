@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getPortalAccessRedirect } from "@/lib/auth/portal-access.mjs";
 
 function redirectWithCookies(request:NextRequest,destination:string,response:NextResponse) {
   const redirected=NextResponse.redirect(new URL(destination,request.url));
@@ -46,31 +47,63 @@ export async function middleware(request:NextRequest) {
     .select("account_type").eq("id",user.id).maybeSingle();
   if(profileError||!profile) return redirectWithCookies(request,"/login?error=profile",response);
 
-  if(pathname.startsWith("/admin")) {
+  if(pathname==="/admin"||pathname.startsWith("/admin/")) {
     const {data:platformAdmin,error:adminError}=await supabase.from("platform_admins")
       .select("user_id").eq("user_id",user.id).maybeSingle();
-    if(adminError||!platformAdmin) {
-      return redirectWithCookies(request,profile.account_type==="student"?"/student":"/school",response);
-    }
+    const destination=getPortalAccessRedirect(pathname,{
+      accountType:profile.account_type,
+      isPlatformAdmin:!adminError&&Boolean(platformAdmin)
+    });
+    if(destination) return redirectWithCookies(request,destination,response);
     return response;
   }
 
-  if(pathname.startsWith("/school")) {
-    if(profile.account_type!=="school") return redirectWithCookies(request,"/student",response);
-    const {data:membership,error:membershipError}=await supabase.from("school_members")
-      .select("school_id,role").eq("user_id",user.id).eq("status","active").eq("role","owner").maybeSingle();
-    if(membershipError||!membership) return redirectWithCookies(request,"/login?error=school-access",response);
-    const {data:school,error:schoolError}=await supabase.from("schools").select("status").eq("id",membership.school_id).maybeSingle();
-    if(schoolError||!school||school.status!=="active") return redirectWithCookies(request,"/login?error=school-suspended",response);
+  if(pathname==="/school"||pathname.startsWith("/school/")) {
+    let hasActiveOwnerMembership=false;
+    let schoolStatus:string|null=null;
+
+    if(profile.account_type==="school") {
+      const {data:membership,error:membershipError}=await supabase.from("school_members")
+        .select("school_id,role").eq("user_id",user.id).eq("status","active").eq("role","owner").maybeSingle();
+      hasActiveOwnerMembership=!membershipError&&Boolean(membership);
+
+      if(hasActiveOwnerMembership&&membership) {
+        const {data:school,error:schoolError}=await supabase.from("schools")
+          .select("status").eq("id",membership.school_id).maybeSingle();
+        if(!schoolError&&school) schoolStatus=school.status;
+      }
+    }
+
+    const destination=getPortalAccessRedirect(pathname,{
+      accountType:profile.account_type,
+      hasActiveOwnerMembership,
+      schoolStatus
+    });
+    if(destination) return redirectWithCookies(request,destination,response);
   }
 
-  if(pathname.startsWith("/student")) {
-    if(profile.account_type!=="student") return redirectWithCookies(request,"/admin",response);
-    const {data:student,error:studentError}=await supabase.from("students")
-      .select("id,school_id").eq("user_id",user.id).maybeSingle();
-    if(studentError||!student) return redirectWithCookies(request,"/login?error=student-access",response);
-    const {data:school,error:schoolError}=await supabase.from("schools").select("status").eq("id",student.school_id).maybeSingle();
-    if(schoolError||!school||school.status!=="active") return redirectWithCookies(request,"/login?error=school-suspended",response);
+  if(pathname==="/student"||pathname.startsWith("/student/")) {
+    let hasStudentProfile=false;
+    let schoolStatus:string|null=null;
+
+    if(profile.account_type==="student") {
+      const {data:student,error:studentError}=await supabase.from("students")
+        .select("id,school_id").eq("user_id",user.id).maybeSingle();
+      hasStudentProfile=!studentError&&Boolean(student);
+
+      if(hasStudentProfile&&student) {
+        const {data:school,error:schoolError}=await supabase.from("schools")
+          .select("status").eq("id",student.school_id).maybeSingle();
+        if(!schoolError&&school) schoolStatus=school.status;
+      }
+    }
+
+    const destination=getPortalAccessRedirect(pathname,{
+      accountType:profile.account_type,
+      hasStudentProfile,
+      schoolStatus
+    });
+    if(destination) return redirectWithCookies(request,destination,response);
   }
 
   return response;

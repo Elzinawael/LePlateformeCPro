@@ -19,7 +19,17 @@ Cette checklist sert à vérifier les parcours de la première version après d�
 
 - [ ] Créer un élève avec un numéro de contrat unique.
 - [ ] Vérifier que la fiche élève, le profil Auth et les progressions de formation sont créés.
-- [ ] Vérifier que la réponse affiche code école, numéro de contrat et mot de passe initial.
+- [ ] Vérifier que la réponse affiche code école, numéro de contrat et mot de passe initial aléatoire (non dérivé du numéro de contrat), une seule fois.
+- [ ] Se connecter avec le mot de passe temporaire et confirmer que le changement est imposé avant l’accès au portail.
+- [ ] Vérifier qu’un appel de finalisation sans nouveau mot de passe ou avec moins de 10 caractères est refusé.
+- [ ] Définir un nouveau mot de passe valide, vérifier l’accès au portail, puis confirmer que l’ancien mot de passe temporaire ne fonctionne plus.
+- [ ] Vérifier que `npm test` réussit avant le déploiement.
+- [ ] Depuis le dossier élève, réinitialiser le mot de passe avec un propriétaire de l'école.
+- [ ] Vérifier que les nouveaux identifiants sont affichés une seule fois et peuvent être copiés.
+- [ ] Confirmer que le nouvel accès impose un changement de mot de passe à la prochaine connexion.
+- [ ] Vérifier qu'un événement `student.password_reset` est ajouté à `audit_logs` avec l'école, le propriétaire et l'élève, sans mot de passe dans `details`.
+- [ ] Vérifier qu'une erreur de journalisation n'affiche pas à tort un échec de réinitialisation et qu'un avertissement apparaît à l'écran.
+- [ ] Confirmer qu'un propriétaire d'une autre école reçoit un refus et ne peut pas réinitialiser ce compte.
 - [ ] Tenter de créer le même numéro de contrat une deuxième fois : l'opération doit être refusée.
 - [ ] Ouvrir le dossier détaillé de l'élève.
 - [ ] Modifier ses coordonnées et confirmer la persistance après rechargement.
@@ -75,6 +85,6 @@ Cette checklist sert à vérifier les parcours de la première version après d�
 
 ## Environnement et limites de recette
 
-- La CI vérifie ESLint, l'audit des dépendances et le build Next.js.
+- La CI vérifie les tests Node, ESLint, l'audit des dépendances et le build Next.js.
 - Les tests réels de courriel, de session navigateur, de dépôt Storage et d'interface mobile doivent être réalisés sur Hostinger après fusion et déploiement.
 - Supabase Auth « leaked password protection » reste à activer dans le tableau de bord Auth du projet.

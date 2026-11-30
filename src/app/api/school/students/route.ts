@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/auth/request-origin.mjs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { makeInitialStudentPassword, makeStudentLoginEmail } from "@/lib/auth/identifiers";
+import { makeTemporaryPassword } from "@/lib/auth/temporary-password.mjs";
+import { makeStudentLoginEmail } from "@/lib/auth/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +16,14 @@ function reply(message: string, status: number, extra: Record<string, unknown> =
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest({
+    origin: request.headers.get("origin"),
+    requestOrigin: request.nextUrl.origin,
+    fetchSite: request.headers.get("sec-fetch-site"),
+  })) {
+    return reply("Requête refusée.", 403);
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return reply("Session expirée. Reconnectez-vous.", 401);
@@ -28,14 +38,14 @@ export async function POST(request: NextRequest) {
 
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return reply("Requête invalide.", 400); }
-  const contractNumber = typeof body.contractNumber === "string" ? body.contractNumber.trim() : "";
+  const contractNumber = typeof body.contractNumber === "string" ? body.contractNumber.trim().toUpperCase() : "";
   const firstName = typeof body.firstName === "string" ? body.firstName.trim() : "";
   const lastName = typeof body.lastName === "string" ? body.lastName.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
 
-  if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{4,39}$/.test(contractNumber)
+  if (!/^[A-Z0-9][A-Z0-9-]{4,39}$/.test(contractNumber)
       || !firstName || firstName.length > 100
       || !lastName || lastName.length > 100
       || (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254))
@@ -53,7 +63,7 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school || school.status !== "active") return reply("L'école est introuvable ou suspendue.", 403);
 
   const { data: duplicate, error: duplicateError } = await admin.from("students")
-    .select("id").eq("school_id", school.id).eq("contract_number", contractNumber).maybeSingle();
+    .select("id").eq("school_id", school.id).ilike("contract_number", contractNumber).maybeSingle();
   if (duplicateError) return reply("Impossible de vérifier le numéro de contrat.", 503);
   if (duplicate) return reply("Ce numéro de contrat existe déjà dans votre école.", 409);
 
@@ -61,7 +71,7 @@ export async function POST(request: NextRequest) {
   let password: string;
   try {
     loginEmail = makeStudentLoginEmail(school.school_code, contractNumber);
-    password = makeInitialStudentPassword(contractNumber);
+    password = makeTemporaryPassword();
   } catch {
     return reply("Le code de l'école ou le numéro de contrat est invalide.", 400);
   }

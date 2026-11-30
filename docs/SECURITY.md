@@ -22,7 +22,15 @@ Les fonctions métier de traitement des demandes et de vérification des permis 
 ## Provisionnement des comptes
 - Le mot de passe temporaire d'un propriétaire est généré côté serveur et affiché une seule fois après la création de l'école.
 - Le compte élève est créé automatiquement avec le code école et le numéro de contrat comme identifiants métier.
-- Le mot de passe initial élève suit la règle définie dans le cahier des charges et doit être changé à la première connexion.
+- Le mot de passe temporaire élève est généré côté serveur avec 144 bits d’aléa cryptographique, sans être dérivé des informations personnelles ou du numéro de contrat, puis affiché une seule fois à l’école.
+- La création initiale et la réinitialisation utilisent le même générateur cryptographique ESM; le préfixe garantit majuscule, minuscule, chiffre et symbole.
+- Les API de création d'élève, de réinitialisation et de premier changement de mot de passe vérifient l'origine de la requête. En cas de reverse proxy qui réécrit l'origine interne, elles acceptent le signal navigateur `Sec-Fetch-Site: same-origin`; les requêtes `cross-site` restent refusées.
+- La logique d'origine est partagée par les trois routes et testée sans appel réseau : correspondance stricte, fallback same-origin pour reverse proxy, refus des origines étrangères, `same-site` et en-têtes manquants.
+- Le premier changement de mot de passe est effectué par une route serveur qui enregistre le nouveau secret et désactive l’obligation de changement dans la même mise à jour Auth.
+- Le propriétaire peut réinitialiser le mot de passe d’un élève uniquement dans sa propre école; l’API vérifie le profil, l’adhésion active, l’état de l’école et la correspondance entre le dossier et le compte Auth.
+- Chaque réinitialisation génère un nouveau secret aléatoire côté serveur, réactive `must_change_password` et ne renvoie le mot de passe qu’une seule fois dans la réponse sans cache.
+- Chaque réinitialisation tente d'inscrire dans `audit_logs` l'école, le propriétaire, l'élève et le type d'action; aucun mot de passe ni identifiant de connexion secret n'est enregistré.
+- Si l'écriture du journal d'audit échoue après la mise à jour Auth, la réinitialisation reste considérée comme réussie afin de ne pas masquer le nouvel accès; l'interface affiche un avertissement à l'école.
 - Les routes de bootstrap historiques qui créaient des comptes Employé/Instructeur sont désactivées.
 - Ne jamais transmettre `SUPABASE_SECRET_KEY` au navigateur ou au dépôt Git.
 

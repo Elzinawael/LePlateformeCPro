@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   check:
-    name: Lint, dependency audit and production build
+    name: Lint, dependency audit, build and preview browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -30,6 +30,8 @@ jobs:
           node -e "const p=require(require.resolve('postcss/package.json',{paths:[require.resolve('next/package.json')]}));console.log('PostCSS resolved by Next.js:',p.version);if(p.version!=='8.5.33')process.exit(1)"
       - name: Audit all installed dependencies
         run: npm audit --audit-level=moderate
+      - name: Run unit tests
+        run: npm test
       - name: Lint
         run: npm run lint
       - name: Build
@@ -37,3 +39,63 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
         run: npm run build
+      - name: Install temporary Playwright runner
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Wait for Hostinger preview
+        env:
+          CONDUIPRO_PREVIEW_URL: https://worldly-steelblue-seal-93.hostingersite.com
+        run: |
+          node <<'NODE'
+          (async () => {
+            const base = process.env.CONDUIPRO_PREVIEW_URL.replace(/\/$/, "");
+            const loginUrl = base + "/login";
+            const apiUrl = base + "/api/school/students";
+            for (let attempt = 1; attempt <= 36; attempt += 1) {
+              try {
+                const pageResponse = await fetch(loginUrl, { headers: { "cache-control": "no-cache" } });
+                const html = await pageResponse.text();
+                if (pageResponse.ok && html.includes("Bienvenue !") && html.includes("ConduiPRO")) {
+                  const apiResponse = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                      Origin: base,
+                      "Sec-Fetch-Site": "same-origin",
+                      "Content-Type": "application/json",
+                      "cache-control": "no-cache"
+                    },
+                    body: "{}"
+                  });
+                  if (apiResponse.status === 401) {
+                    console.log("Hostinger preview and proxy-aware API guard are ready:", base);
+                    return;
+                  }
+                  const body = await apiResponse.text();
+                  console.log("Waiting for the new API guard:", apiResponse.status, body.slice(0, 160), "attempt", attempt);
+                } else {
+                  console.log("Preview page not ready yet:", pageResponse.status, "attempt", attempt);
+                }
+              } catch (error) {
+                console.log("Preview is not reachable yet:", String(error), "attempt", attempt);
+              }
+              await new Promise((resolve) => setTimeout(resolve, 10_000));
+            }
+            throw new Error("Hostinger preview did not serve the updated same-origin API guard within six minutes.");
+          })().catch((error) => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+      - name: Run browser smoke scenarios against Hostinger preview
+        env:
+          CONDUIPRO_PREVIEW_URL: https://worldly-steelblue-seal-93.hostingersite.com
+        run: npm run test:e2e
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conduipro-preview-browser-screenshots
+          path: e2e-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7

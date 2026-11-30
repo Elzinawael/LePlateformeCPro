@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupportedPaymentMethod, isValidDateOnly, parsePositiveAmount } from "@/lib/workflows/validation.mjs";
 
 async function requireSchoolOwner() {
   const supabase=await createSupabaseServerClient();
@@ -32,7 +33,7 @@ export async function updateStudentDetails(formData:FormData):Promise<void> {
 
   if(!studentId||!firstName||!lastName
     ||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    ||(dateOfBirth&&!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth))) {
+    ||(dateOfBirth&&!isValidDateOnly(dateOfBirth))) {
     redirect("/school/students/"+studentId+"?notice=details-invalid");
   }
 
@@ -53,11 +54,11 @@ export async function saveStudentContract(formData:FormData):Promise<void> {
   const contractDate=cleanText(formData.get("contract_date"),10);
   const dueDate=cleanText(formData.get("due_date"),10);
   const amountText=cleanText(formData.get("contract_amount"),32);
-  const amount=Number(amountText.replace(",","."));
+  const amount=parsePositiveAmount(amountText);
 
-  if(!studentId||!Number.isFinite(amount)||amount<=0||amount>1000000
-    ||(contractDate&&!/^\d{4}-\d{2}-\d{2}$/.test(contractDate))
-    ||(dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(dueDate))
+  if(!studentId||amount===null
+    ||(contractDate&&!isValidDateOnly(contractDate))
+    ||(dueDate&&!isValidDateOnly(dueDate))
     ||(dueDate&&contractDate&&dueDate<contractDate)) {
     redirect("/school/students/"+studentId+"?notice=contract-invalid");
   }
@@ -89,15 +90,15 @@ export async function recordStudentPayment(formData:FormData):Promise<void> {
   const studentId=cleanText(formData.get("student_id"),64);
   const invoiceId=cleanText(formData.get("invoice_id"),64);
   const amountText=cleanText(formData.get("amount"),32);
-  const amount=Number(amountText.replace(",","."));
+  const amount=parsePositiveAmount(amountText);
   const method=cleanText(formData.get("payment_method"),20);
   const paymentDate=cleanText(formData.get("payment_date"),10);
   const reference=cleanText(formData.get("reference"),120);
   const notes=cleanText(formData.get("notes"),1000);
 
-  if(!studentId||!invoiceId||!Number.isFinite(amount)||amount<=0||amount>1000000
-    ||!["cash","debit","credit","transfer","other"].includes(method)
-    ||(paymentDate&&!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate))) {
+  if(!studentId||!invoiceId||amount===null
+    ||!isSupportedPaymentMethod(method)
+    ||(paymentDate&&!isValidDateOnly(paymentDate))) {
     redirect("/school/students/"+studentId+"?notice=payment-invalid");
   }
 

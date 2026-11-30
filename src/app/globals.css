@@ -359,3 +359,13 @@
 
 .notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;position:absolute;top:-5px;right:-5px;border-radius:999px;background:#d94b5b;color:#fff;font-size:10px;font-weight:800;line-height:1}
 .icon-button{position:relative}
+
+
+/* Owner-managed student access reset */
+.reset-student-access{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.reset-student-access>div{min-width:0}
+.reset-student-access strong{font-size:12px;color:#273550}
+.reset-student-access p{font-size:10px;color:#8793a6;line-height:1.6;margin:5px 0 0}
+.reset-student-access button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.reset-student-access button:disabled{opacity:.6;cursor:wait}
+@media(max-width:620px){.reset-student-access{align-items:stretch;flex-direction:column}.reset-student-access button{width:100%}}

@@ -18,7 +18,9 @@ export default function SetPasswordPage() {
     const supabase=createSupabaseBrowserClient();
     supabase.auth.getUser().then(({data,error:authError})=>{
       if(!active) return;
-      if(authError||!data.user) setError("Le lien est expiré ou invalide. Demandez une nouvelle invitation ou réinitialisation.");
+      if(authError||!data.user) {
+        setError("Le lien est expiré ou invalide. Demandez une nouvelle invitation ou réinitialisation.");
+      }
       setChecking(false);
     });
     return ()=>{active=false;};
@@ -38,20 +40,20 @@ export default function SetPasswordPage() {
     }
     setBusy(true);
     try {
-      const supabase=createSupabaseBrowserClient();
-      const {error:updateError}=await supabase.auth.updateUser({password});
-      if(updateError) throw updateError;
-      const finish=await fetch("/api/auth/finish-password-change",{method:"POST",cache:"no-store"});
+      const finish=await fetch("/api/auth/finish-password-change",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({password}),
+        cache:"no-store"
+      });
       const finishResult=await finish.json();
       if(!finish.ok) throw new Error(finishResult.message??"Impossible de finaliser le changement du mot de passe.");
-      const {data:{user},error:userError}=await supabase.auth.getUser();
-      if(userError||!user) throw new Error("La session n’est plus valide. Reconnectez-vous.");
-      const {data:profile,error:profileError}=await supabase.from("profiles").select("account_type").eq("id",user.id).maybeSingle();
-      if(profileError) throw profileError;
-      const {data:platformAdmin}=await supabase.from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle();
-      const fallback=platformAdmin?"/admin":profile?.account_type==="school"?"/school":"/student";
-      const next=new URLSearchParams(window.location.search).get("next");
-      const destination=next?.startsWith("/")&&!next.startsWith("//")?next:fallback;
+      // The API response carries the new Supabase session cookies.
+      // Restrict the redirect to known portal roots; middleware enforces access.
+      const requestedDestination=new URLSearchParams(window.location.search).get("next");
+      const destination=["/admin","/school","/student"].includes(requestedDestination??"")
+        ? requestedDestination!
+        : "/school";
       setMessage("Mot de passe enregistré. Ouverture de votre espace…");
       window.location.assign(destination);
     } catch(cause) {
@@ -67,7 +69,7 @@ export default function SetPasswordPage() {
       {checking?<p className="login-support">Vérification de votre lien sécurisé…</p>:
       <form onSubmit={submit}>
         <label htmlFor="password">Nouveau mot de passe</label>
-        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={10} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="10 caractères minimum"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Masquer le mot de passe":"Afficher le mot de passe"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div>
+        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={10} maxLength={128} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="10 caractères minimum"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Masquer le mot de passe":"Afficher le mot de passe"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div>
         <label htmlFor="confirm-password">Confirmer le mot de passe</label>
         <div className="login-input"><LockKeyhole size={17}/><input id="confirm-password" type="password" autoComplete="new-password" required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Confirmer le mot de passe"/></div>
         {error&&<div className="login-error" role="alert">{error}</div>}

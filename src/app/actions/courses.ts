@@ -3,16 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-function localDateTimeToIso(value:string,offset:number):string|null {
-  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)||!Number.isInteger(offset)||Math.abs(offset)>840) return null;
-  const sign=offset<=0?"+":"-";
-  const abs=Math.abs(offset);
-  const hours=String(Math.floor(abs/60)).padStart(2,"0");
-  const minutes=String(abs%60).padStart(2,"0");
-  const parsed=new Date(value+":00"+sign+hours+":"+minutes);
-  return Number.isNaN(parsed.getTime())?null:parsed.toISOString();
-}
+import { validateTheorySessionInput } from "@/lib/workflows/validation.mjs";
 
 export async function createTheorySession(formData:FormData):Promise<void> {
   const supabase=await createSupabaseServerClient();
@@ -36,20 +27,11 @@ export async function createTheorySession(formData:FormData):Promise<void> {
   const capacity=Number(formData.get("capacity"));
   const timezoneOffset=Number(formData.get("timezone_offset"));
 
-  if(!moduleId||title.length>120||location.length>200
-    ||!Number.isInteger(capacity)||capacity<1||capacity>50) {
-    redirect("/school/courses?notice=invalid");
-  }
-
-  const startAt=localDateTimeToIso(startRaw,timezoneOffset);
-  const endAt=localDateTimeToIso(endRaw,timezoneOffset);
-  if(!startAt||!endAt) redirect("/school/courses?notice=datetime-invalid");
-  const startDate=new Date(startAt);
-  const endDate=new Date(endAt);
-  const duration=(endDate.getTime()-startDate.getTime())/60000;
-  if(startDate<=new Date()||duration<30||duration>360) {
-    redirect("/school/courses?notice=datetime-invalid");
-  }
+  const validation=validateTheorySessionInput({
+    moduleId,title,location,capacity,startRaw,endRaw,timezoneOffset
+  });
+  if(!validation.ok) redirect("/school/courses?notice="+validation.reason);
+  const {startAt,endAt}=validation;
 
   const {data:module,error:moduleError}=await supabase
     .from("curriculum_modules")
