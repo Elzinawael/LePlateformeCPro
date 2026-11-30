@@ -296,10 +296,11 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   assert.ifError(foreignRowsError);
   assert.equal(foreignRows.length, 0, "A school owner must not read another tenant's student.");
 
-  const { error: ownerAdminRouteError } = await ownerApi.from("platform_admins")
+  const { data: ownerAdminRows, error: ownerAdminQueryError } = await ownerApi.from("platform_admins")
     .select("user_id")
     .limit(1);
-  assert.ifError(ownerAdminRouteError);
+  assert.ifError(ownerAdminQueryError);
+  assert.deepEqual(ownerAdminRows, [], "A school owner must not read platform-admin records.");
 
   // A student account must not use the school-side student provisioning API.
   const studentApiResponse = await studentPage.evaluate(async () => {
@@ -312,6 +313,7 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   });
   assert.equal(studentApiResponse, 403);
 
+  await anonymousPage.goto(baseUrl + "/login");
   const anonymousResponse = await anonymousPage.evaluate(async () => {
     const response = await fetch("/api/school/students", {
       method: "POST",
