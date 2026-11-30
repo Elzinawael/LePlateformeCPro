@@ -15,6 +15,11 @@ function reply(message: string, status: number, extra: Record<string, unknown> =
 }
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== request.nextUrl.origin) {
+    return reply("Requête refusée.", 403);
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return reply("Session expirée. Reconnectez-vous.", 401);
