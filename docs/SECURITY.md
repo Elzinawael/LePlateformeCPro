@@ -24,6 +24,8 @@ Les fonctions métier de traitement des demandes et de vérification des permis 
 - Le compte élève est créé automatiquement avec le code école et le numéro de contrat comme identifiants métier.
 - Le mot de passe temporaire élève est généré côté serveur avec 144 bits d’aléa cryptographique, sans être dérivé des informations personnelles ou du numéro de contrat, puis affiché une seule fois à l’école.
 - Le premier changement de mot de passe est effectué par une route serveur qui enregistre le nouveau secret et désactive l’obligation de changement dans la même mise à jour Auth.
+- Le propriétaire peut réinitialiser le mot de passe d’un élève uniquement dans sa propre école; l’API vérifie le profil, l’adhésion active, l’état de l’école et la correspondance entre le dossier et le compte Auth.
+- Chaque réinitialisation génère un nouveau secret aléatoire côté serveur, réactive `must_change_password` et ne renvoie le mot de passe qu’une seule fois dans la réponse sans cache.
 - Les routes de bootstrap historiques qui créaient des comptes Employé/Instructeur sont désactivées.
 - Ne jamais transmettre `SUPABASE_SECRET_KEY` au navigateur ou au dépôt Git.
 
