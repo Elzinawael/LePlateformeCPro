@@ -92,8 +92,20 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   const ownerPassword = "Owner-E2E-" + Math.random().toString(36).slice(2, 12) + "A!";
   await schoolPage.locator("#password").fill(ownerPassword);
   await schoolPage.locator("#confirm-password").fill(ownerPassword);
+  const passwordChangeResponsePromise = schoolPage.waitForResponse((response) =>
+    response.url().includes("/api/auth/finish-password-change") && response.request().method() === "POST"
+  );
   await schoolPage.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
-  await schoolPage.waitForURL((url) => url.pathname === "/school");
+  const passwordChangeResponse = await passwordChangeResponsePromise;
+  const passwordChangePayload = await passwordChangeResponse.json();
+  assert.equal(passwordChangeResponse.status(), 200, passwordChangePayload.message ?? "Password change failed.");
+  try {
+    await schoolPage.waitForURL((url) => url.pathname === "/school", { waitUntil: "domcontentloaded", timeout: 10_000 });
+  } catch {
+    const alerts = await schoolPage.locator('[role="alert"]').allInnerTexts();
+    const pageText = (await schoolPage.locator("body").innerText()).slice(0, 500);
+    throw new Error(`Password change returned 200 but redirect failed. URL=${schoolPage.url()} Alerts=${alerts.join(" | ")} Page=${pageText}`);
+  }
   await schoolPage.getByRole("heading", { name: /Bonjour, Élodie/ }).waitFor();
 
   // A school owner must not enter the platform-admin portal.
