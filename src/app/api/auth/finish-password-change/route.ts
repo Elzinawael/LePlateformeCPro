@@ -43,21 +43,44 @@ export async function POST(request: NextRequest) {
     return reply("Le nouveau mot de passe doit contenir entre 10 et 128 caractères.", 400);
   }
 
+  const safeErrorDetails = (cause: unknown) => {
+    if (!cause || typeof cause !== "object") return { name: "Error", message: "Unknown error" };
+    const value = cause as { name?: unknown; message?: unknown; code?: unknown; status?: unknown };
+    return {
+      name: typeof value.name === "string" ? value.name : "Error",
+      message: typeof value.message === "string" ? value.message : "Operation failed",
+      ...(typeof value.code === "string" ? { code: value.code } : {}),
+      ...(typeof value.status === "number" ? { status: value.status } : {}),
+    };
+  };
+
+  let admin: ReturnType<typeof createSupabaseAdminClient>;
   try {
-    const admin = createSupabaseAdminClient();
+    admin = createSupabaseAdminClient();
     const { error: updateError } = await admin.auth.admin.updateUserById(user.id, {
       password,
       app_metadata: { ...user.app_metadata, must_change_password: false },
     });
-    if (updateError) throw updateError;
+    if (updateError) {
+      console.error("[auth/finish-password-change] admin update failed", safeErrorDetails(updateError));
+      return reply("Le changement du mot de passe n’a pas pu être finalisé. Réessayez ou reconnectez-vous.", 503);
+    }
+  } catch (cause) {
+    console.error("[auth/finish-password-change] admin update threw", safeErrorDetails(cause));
+    return reply("Le changement du mot de passe n’a pas pu être finalisé. Réessayez ou reconnectez-vous.", 503);
+  }
 
+  try {
     const { error: refreshError } = await supabase.auth.refreshSession();
-    if (refreshError) throw refreshError;
-
+    if (refreshError) {
+      console.error("[auth/finish-password-change] session refresh failed", safeErrorDetails(refreshError));
+      return reply("Le mot de passe a été mis à jour, mais la session doit être renouvelée. Reconnectez-vous.", 503);
+    }
     return NextResponse.json({ ok: true }, {
       headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache" },
     });
-  } catch {
-    return reply("Le changement du mot de passe n’a pas pu être finalisé. Réessayez ou reconnectez-vous.", 503);
+  } catch (cause) {
+    console.error("[auth/finish-password-change] session refresh threw", safeErrorDetails(cause));
+    return reply("Le mot de passe a été mis à jour, mais la session doit être renouvelée. Reconnectez-vous.", 503);
   }
 }
