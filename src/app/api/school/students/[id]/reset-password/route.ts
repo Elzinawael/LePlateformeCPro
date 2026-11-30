@@ -111,6 +111,19 @@ export async function POST(
     return reply("La réinitialisation du mot de passe a échoué. Réessayez.", 503);
   }
 
+  // Audit metadata only: never persist the temporary password or other credentials.
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    school_id: school.id,
+    actor_id: user.id,
+    action: "student.password_reset",
+    entity_type: "student",
+    entity_id: student.id,
+    details: {
+      method: "temporary_password",
+      must_change_password: true,
+    },
+  });
+
   return reply("Un nouveau mot de passe temporaire a été généré. L'élève devra le changer à sa prochaine connexion.", 200, {
     student: {
       id: student.id,
@@ -123,5 +136,6 @@ export async function POST(
       contractNumber: student.contract_number,
       password: temporaryPassword,
     },
+    auditLogged: !auditError,
   });
 }
