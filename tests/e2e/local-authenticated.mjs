@@ -59,7 +59,7 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   await adminPage.getByLabel("Nom du propriétaire", { exact: true }).fill("Test");
   await adminPage.getByLabel("Courriel de connexion").fill(schoolEmail);
   await adminPage.getByLabel("Téléphone (facultatif)").fill("5145550101");
-  await adminPage.getByRole("button", { name: /Créer l'école et son accès/ }).click();
+  await adminPage.getByRole("button", { name: /Créer l[’\']école et son accès/ }).click();
 
   const schoolCredentials = await adminPage.locator(".created-credentials dd").allInnerTexts();
   assert.equal(schoolCredentials.length, 3, "The school owner credentials should be shown exactly once.");
