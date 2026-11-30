@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   check:
-    name: Lint, dependency audit and production build
+    name: Lint, dependency audit, build and preview browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -39,3 +39,41 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
         run: npm run build
+      - name: Install temporary Playwright runner
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Wait for Hostinger preview
+        env:
+          CONDUIPRO_PREVIEW_URL: https://worldly-steelblue-seal-93.hostingersite.com
+        run: |
+          node <<'NODE'
+          const url = process.env.CONDUIPRO_PREVIEW_URL.replace(/\/$/, "") + "/login";
+          for (let attempt = 1; attempt <= 36; attempt += 1) {
+            try {
+              const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
+              const html = await response.text();
+              if (response.ok && html.includes("Bienvenue !") && html.includes("ConduiPRO")) {
+                console.log("Hostinger preview is ready:", url);
+                process.exit(0);
+              }
+              console.log("Preview not ready yet:", response.status, "attempt", attempt);
+            } catch (error) {
+              console.log("Preview is not reachable yet:", String(error), "attempt", attempt);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 10_000));
+          }
+          throw new Error("Hostinger preview did not become ready within six minutes.");
+          NODE
+      - name: Run browser smoke scenarios against Hostinger preview
+        env:
+          CONDUIPRO_PREVIEW_URL: https://worldly-steelblue-seal-93.hostingersite.com
+        run: npm run test:e2e
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conduipro-preview-browser-screenshots
+          path: e2e-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
