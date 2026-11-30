@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getPermitFileExtension, isValidDateOnly } from "@/lib/workflows/validation.mjs";
 
 type StudentContext = {
   id: string;
@@ -195,19 +196,10 @@ export async function uploadLearnerPermit(formData: FormData): Promise<void> {
     redirect("/student?notice=file-invalid");
   }
 
-  const acceptedTypes: Record<string, string> = {
-    "application/pdf": "pdf",
-    "image/jpeg": "jpg",
-    "image/png": "png",
-  };
-  const extension = acceptedTypes[file.type];
-  if (!extension) redirect("/student?notice=file-type");
-
   const licenseNumber = String(formData.get("license_number") ?? "").trim();
   const expiryDate = String(formData.get("expiry_date") ?? "").trim();
   if (licenseNumber.length > 64) redirect("/student?notice=permit-details-invalid");
-  if (expiryDate && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(expiryDate)
-    || Number.isNaN(Date.parse(expiryDate + "T00:00:00Z")))) {
+  if (expiryDate && !isValidDateOnly(expiryDate)) {
     redirect("/student?notice=permit-details-invalid");
   }
 
@@ -222,22 +214,8 @@ export async function uploadLearnerPermit(formData: FormData): Promise<void> {
   if (pendingLicense) redirect("/student?notice=permit-pending");
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const isPdf = bytes.length >= 5
-    && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44
-    && bytes[3] === 0x46 && bytes[4] === 0x2d;
-  const isJpeg = bytes.length >= 3
-    && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const isPng = bytes.length >= 8
-    && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e
-    && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a
-    && bytes[6] === 0x1a && bytes[7] === 0x0a;
-  if (
-    (file.type === "application/pdf" && !isPdf)
-    || (file.type === "image/jpeg" && !isJpeg)
-    || (file.type === "image/png" && !isPng)
-  ) {
-    redirect("/student?notice=file-type");
-  }
+  const extension = getPermitFileExtension(file.type, file.size, bytes);
+  if (!extension) redirect("/student?notice=file-type");
 
   const path = student.school_id + "/" + student.id + "/" + randomUUID() + "." + extension;
   const { data: { user } } = await supabase.auth.getUser();
