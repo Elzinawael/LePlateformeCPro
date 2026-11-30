@@ -359,3 +359,97 @@
 
 .notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;position:absolute;top:-5px;right:-5px;border-radius:999px;background:#d94b5b;color:#fff;font-size:10px;font-weight:800;line-height:1}
 .icon-button{position:relative}
+
+
+/* =========================================================
+   ConduiPRO 2026 — warm editorial design system
+   Accent: oxblood / charcoal / ivory. No blue UI.
+   ========================================================= */
+:root {
+  --cp-ink:#201d1b; --cp-ink-soft:#39332f; --cp-red:#a83232;
+  --cp-red-dark:#862626; --cp-cream:#f5f0e8; --cp-paper:#fffefa;
+  --cp-line:#e8e0d6; --cp-muted:#827970; --cp-green:#39765a;
+  --cp-shadow:0 12px 32px rgba(39,31,25,.055);
+  --cp-radius:16px;
+}
+html { background:var(--cp-cream); }
+body { background:var(--cp-cream); color:var(--cp-ink); }
+a { transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s ease; }
+button { cursor:pointer; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+button:active { transform:translateY(1px); }
+:focus-visible { outline:3px solid rgba(168,50,50,.28); outline-offset:2px; }
+.shell,.admin-shell,.practical-shell,.documents-shell,.student-record-shell { background:var(--cp-cream); color:var(--cp-ink); }
+.sidebar { background:#211e1c; border-right:1px solid #342e29; color:#f8f4ed; }
+.brand strong,.sidebar .brand strong { color:#fffaf3; }
+.brand small,.sidebar .brand small { color:#b8aaa0; }
+.brand-mark { background:var(--cp-red)!important; color:#fff!important; box-shadow:0 8px 18px rgba(168,50,50,.22)!important; }
+.school-switch { background:#2b2724; border-color:#403832; color:#f8f4ed; }
+.school-switch strong { color:#fffaf3; }
+.school-switch small,.sidebar .nav-label { color:#b8aaa0; }
+.school-avatar { background:#4b302e; color:#f7dedd; }
+.sidebar nav a { color:#d0c5bb; }
+.sidebar nav a:hover { background:#342e2a; color:#fffaf3; }
+.sidebar nav a.active { background:#a83232; color:#fff; box-shadow:0 8px 18px rgba(0,0,0,.16); }
+.help-card { background:#302a26; color:#fffaf3; }
+.help-card p { color:#c6b9ae; }
+.help-card button,.link-button { color:#d77a73; }
+.user-row { border-color:#403832; }
+.user-avatar { background:#a83232; color:white; }
+.content,.portal-shell,.student-shell,.admin-content,.practical-content,.documents-content,.student-record-content { color:var(--cp-ink); }
+.content { background:var(--cp-cream); }
+.topbar,.portal-header,.portal-footer { border-color:var(--cp-line); }
+.crumb,.today-pill,.subtitle,.eyebrow,.panel-head p { color:var(--cp-muted); }
+.crumb b,.page-heading h1,.panel-head h2 { color:var(--cp-ink); }
+.today-pill,.icon-button { background:var(--cp-paper); border-color:var(--cp-line); color:var(--cp-muted); }
+.primary-button,.login-submit,.student-action,.finance-contract-form button,.contract-upload-form button,.finance-payment-form button,.student-edit-form button,.record-progress-form button,.phase-transition-content form button { background:var(--cp-red); color:#fff; box-shadow:0 7px 16px rgba(168,50,50,.14); }
+.primary-button:hover,.login-submit:hover,.student-action:hover,.finance-contract-form button:hover,.contract-upload-form button:hover,.finance-payment-form button:hover { background:var(--cp-red-dark); }
+.metric-card,.panel,.students-list-panel,.student-panel,.student-stat,.request-card,.finance-invoice-list article,.login-card,.student-record-content>.students-list-panel { background:var(--cp-paper); border-color:var(--cp-line); box-shadow:var(--cp-shadow); border-radius:var(--cp-radius); }
+.metric-icon.blue,.feature-icon,.mini-icon,.request-avatar,.student-session-icon,.record-avatar { background:#f3e8e3!important; color:var(--cp-red)!important; }
+.metric-icon.violet,.metric-icon.orange,.metric-icon.green { background:#eee7dd!important; color:#66564b!important; }
+.metric-card strong,.request-main strong,.panel-head h2,.schedule-event strong,.record-identity h1 { color:var(--cp-ink); }
+.status,.request-status { border-radius:999px; }
+.schedule-event.blue,.schedule-event.violet,.schedule-event.orange,.progress-summary>div { background:#f7f2eb; }
+.schedule-marker.blue,.schedule-marker.violet,.schedule-marker.orange { background:var(--cp-red); }
+.blue-dot,.violet-dot,.orange-dot { background:var(--cp-red); }
+.green-dot,.check-done,.done-text,.mile-done { color:var(--cp-green); }
+.student-welcome,.portal-hero { background:#eee5d9; border-color:#e5d8c9; }
+.hero-kicker,.hero-copy h1 em { color:var(--cp-red); }
+.hero-orbit { border-color:#cdb9aa; }
+.hero-car { background:linear-gradient(145deg,#e5d8c9,#d7c2af); color:var(--cp-red); box-shadow:0 20px 55px rgba(92,55,43,.16); }
+.floating-card { background:var(--cp-paper); border-color:var(--cp-line); box-shadow:var(--cp-shadow); }
+.floating-card>b,.progress-ring { color:var(--cp-red); border-right-color:var(--cp-red); border-top-color:var(--cp-red); }
+.portal-features article,.student-progress,.student-record-stats article,.student-edit-readonly { background:var(--cp-paper); border-color:var(--cp-line); }
+.feature-icon.orange,.feature-icon.green,.feature-icon.violet { background:#f1e9df!important; color:#80614f!important; }
+.student-progress p { color:var(--cp-red); }
+.mini-progress { background:#e8e0d6; }
+.mini-progress span { background:var(--cp-red); }
+.orange-progress { background:#e8e0d6; }
+.orange-progress span { background:#a83232; }
+.student-action { border:0; }
+.login-shell { background:var(--cp-cream); }
+.login-card { box-shadow:0 24px 70px rgba(39,31,25,.09); }
+.login-input { border-color:var(--cp-line); }
+.login-input:focus-within { border-color:#b96862; box-shadow:0 0 0 3px rgba(168,50,50,.09); }
+.login-mode-switch button.active { border-color:var(--cp-red); background:#f8eeeb; color:var(--cp-red); }
+.student-notice { background:#f8eeeb; border-color:#ead0cb; color:#793632; }
+.finance-balance-row { background:#f8eeeb; border-color:#ead0cb; }
+.finance-balance-row strong { color:var(--cp-red); }
+.contract-download a,.student-record-link strong { color:var(--cp-red)!important; }
+.permit-open-link { background:#f8eeeb; color:var(--cp-red); }
+.request-process-form textarea,.request-process-form select,.student-request-form textarea,.student-request-form input:not([type=file]),.student-edit-form input,.finance-contract-form input,.contract-upload-form input,.finance-payment-form input,.finance-payment-form select { border-color:var(--cp-line); background:#fffefa; color:var(--cp-ink); }
+.request-process-form button,.school-status-button { border-color:#ead0cb; background:#f8eeeb; color:var(--cp-red); }
+.student-request-form textarea:focus,.student-edit-form input:focus,.finance-contract-form input:focus,.finance-payment-form input:focus { outline:2px solid rgba(168,50,50,.17); border-color:#b96862; }
+@media (prefers-reduced-motion: no-preference) {
+  .metric-card,.panel,.request-card,.students-list-panel,.student-stat,.portal-features article { transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+  .metric-card:hover,.request-card:hover,.portal-features article:hover { transform:translateY(-2px); box-shadow:0 18px 38px rgba(39,31,25,.09); border-color:#d9c7b8; }
+}
+[dir="rtl"] body { direction:rtl; }
+[dir="rtl"] .shell { flex-direction:row-reverse; }
+[dir="rtl"] .sidebar { border-right:0; border-left:1px solid #342e29; }
+[dir="rtl"] .content { text-align:right; }
+[dir="rtl"] nav a { flex-direction:row-reverse; }
+[dir="rtl"] .school-switch>svg,.sidebar .dots { margin-left:0; margin-right:auto; }
+[dir="rtl"] .user-row form { margin-left:0; margin-right:auto; }
+[dir="rtl"] .students-head-right { flex-direction:row-reverse; }
+[dir="rtl"] .request-process-actions,.finance-invoice-heading,.finance-invoice-values { direction:rtl; }
+@media(max-width:720px){ [dir="rtl"] .content { padding:0 14px; } }
