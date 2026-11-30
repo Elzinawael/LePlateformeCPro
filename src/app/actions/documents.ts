@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { validatePermitReviewInput } from "@/lib/workflows/validation.mjs";
 
 export async function reviewStudentPermit(formData:FormData):Promise<void> {
   const supabase=await createSupabaseServerClient();
@@ -22,10 +23,9 @@ export async function reviewStudentPermit(formData:FormData):Promise<void> {
   const status=String(formData.get("status")??"");
   const reason=String(formData.get("rejection_reason")??"").trim();
 
-  if(!licenseId||!["approved","rejected"].includes(status)||reason.length>500) {
-    redirect("/school/documents?notice=invalid");
-  }
-  if(status==="rejected"&&!reason) redirect("/school/documents?notice=reason-required");
+  const validationError=validatePermitReviewInput(licenseId,status,reason);
+  if(validationError==="invalid") redirect("/school/documents?notice=invalid");
+  if(validationError==="reason-required") redirect("/school/documents?notice=reason-required");
 
   const {error}=await supabase.rpc("review_student_permit",{
     p_license_id:licenseId,
