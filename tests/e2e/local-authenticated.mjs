@@ -59,7 +59,14 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   await adminPage.getByLabel("Nom du propriétaire", { exact: true }).fill("Test");
   await adminPage.getByLabel("Courriel de connexion").fill(schoolEmail);
   await adminPage.getByLabel("Téléphone (facultatif)").fill("5145550101");
+  const schoolCreationResponsePromise = adminPage.waitForResponse((response) =>
+    response.url().includes("/api/platform/schools") && response.request().method() === "POST"
+  );
   await adminPage.getByRole("button", { name: /Créer l[’\']école et son accès/ }).click();
+  const schoolCreationResponse = await schoolCreationResponsePromise;
+  const schoolCreationPayload = await schoolCreationResponse.json();
+  assert.equal(schoolCreationResponse.status(), 201, schoolCreationPayload.message ?? "School creation failed.");
+  await adminPage.getByRole("status").filter({ hasText: "École créée" }).waitFor();
 
   const schoolCredentials = await adminPage.locator(".created-credentials dd").allInnerTexts();
   assert.equal(schoolCredentials.length, 3, "The school owner credentials should be shown exactly once.");
@@ -68,8 +75,6 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   assert.equal(schoolCredentials[1].trim(), schoolEmail);
   const temporarySchoolPassword = schoolCredentials[2].trim();
   assert.ok(temporarySchoolPassword.length >= 10);
-  await adminPage.getByRole("status").filter({ hasText: "École créée" }).waitFor();
-
   const { data: school, error: schoolLookupError } = await service.from("schools")
     .select("id,school_code,status")
     .eq("name", schoolName)
