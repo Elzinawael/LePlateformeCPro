@@ -83,9 +83,9 @@ test("ConduiPRO preview browser smoke scenarios", async (t) => {
     assert.equal(resetResponse.status(), 403, "Password reset should reject a foreign Origin");
   });
 
-  await t.test("same-origin student creation and reset requests still require an authenticated owner", async () => {
+  await t.test("same-origin student creation and reset requests require an authenticated owner", async () => {
     await page.goto(baseUrl + "/login", { waitUntil: "domcontentloaded" });
-    const results = await page.evaluate(async () => {
+    const browserResults = await page.evaluate(async () => {
       const createResponse = await fetch("/api/school/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -95,9 +95,35 @@ test("ConduiPRO preview browser smoke scenarios", async (t) => {
         "/api/school/students/11111111-1111-4111-8111-111111111111/reset-password",
         { method: "POST" },
       );
-      return { create: createResponse.status, reset: resetResponse.status };
+      return {
+        origin: location.origin,
+        create: { status: createResponse.status, body: await createResponse.text() },
+        reset: { status: resetResponse.status, body: await resetResponse.text() },
+      };
     });
-    assert.equal(results.create, 401, "Student creation should require an authenticated owner");
-    assert.equal(results.reset, 401, "Password reset should require an authenticated owner");
+
+    const explicitOriginResponse = await context.request.post(baseUrl + "/api/school/students", {
+      headers: { Origin: baseUrl, "Content-Type": "application/json" },
+      data: {},
+    });
+    const explicitOriginBody = await explicitOriginResponse.text();
+
+    assert.equal(
+      explicitOriginResponse.status(),
+      401,
+      "An explicit matching Origin should pass the origin guard; body: " + explicitOriginBody,
+    );
+    assert.equal(
+      browserResults.create.status,
+      401,
+      "Browser same-origin create request from " + browserResults.origin + " returned " +
+        browserResults.create.status + ": " + browserResults.create.body,
+    );
+    assert.equal(
+      browserResults.reset.status,
+      401,
+      "Browser same-origin reset request returned " + browserResults.reset.status + ": " +
+        browserResults.reset.body,
+    );
   });
 });
