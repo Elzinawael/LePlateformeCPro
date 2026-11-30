@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase status --env --output-format text > /tmp/conduipro-supabase.env
+          supabase status --output env > /tmp/conduipro-supabase.env
           set -a
           source /tmp/conduipro-supabase.env
           set +a
