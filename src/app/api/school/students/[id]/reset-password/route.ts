@@ -1,7 +1,7 @@
-import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,11 +15,6 @@ function reply(message: string, status: number, extra: Record<string, unknown> =
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
-
-/** Creates a temporary password with 144 bits of cryptographic randomness. */
-function makeTemporaryPassword(): string {
-  return `CPro!7${randomBytes(18).toString("base64url")}`;
 }
 
 export async function POST(
