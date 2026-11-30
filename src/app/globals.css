@@ -453,3 +453,36 @@ button:active { transform:translateY(1px); }
 [dir="rtl"] .students-head-right { flex-direction:row-reverse; }
 [dir="rtl"] .request-process-actions,.finance-invoice-heading,.finance-invoice-values { direction:rtl; }
 @media(max-width:720px){ [dir="rtl"] .content { padding:0 14px; } }
+
+/* Global language control and RTL shell support */
+.cp-global-language{position:fixed;z-index:1000;top:14px;right:22px}
+.cp-language-switch{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--cp-line,#e8e0d6);border-radius:999px;background:rgba(255,254,250,.94);color:var(--cp-ink,#201d1b);box-shadow:0 5px 16px rgba(39,31,25,.06);backdrop-filter:blur(12px)}
+.cp-language-switch select{border:0;outline:0;background:transparent;color:inherit;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+[dir="rtl"] .cp-global-language{right:auto;left:22px}
+[dir="rtl"] .page-heading,[dir="rtl"] .panel-head,[dir="rtl"] .request-card-top,[dir="rtl"] .request-card-student{direction:rtl}
+[dir="rtl"] .request-card-student .request-avatar{order:2}
+[dir="rtl"] .request-card-detail{text-align:right}
+@media(max-width:720px){.cp-global-language{top:8px;right:10px}[dir="rtl"] .cp-global-language{left:10px}.topbar{padding-right:75px}}
+
+/* Contract finance area — editorial hierarchy */
+.finance-panel{gap:20px}
+.finance-panel>.panel-head{padding-bottom:14px;border-bottom:1px solid var(--cp-line)}
+.finance-contract-form{padding:18px;background:#f8f3ed;border:1px solid var(--cp-line);border-radius:14px;gap:14px}
+.finance-contract-form label,.contract-upload-form label,.finance-payment-form label{color:#62564e;font-size:11px}
+.finance-contract-form input,.contract-upload-form input,.finance-payment-form input,.finance-payment-form select{min-height:44px;border-radius:10px}
+.finance-contract-form button,.contract-upload-form button,.finance-payment-form button{min-height:42px;border-radius:10px;font-size:11px}
+.finance-contract-form button{grid-column:1/-1}
+.finance-balance-row{padding:18px 20px;border-radius:14px}
+.finance-balance-row span{font-size:12px;font-weight:650}
+.finance-balance-row strong{font-size:25px}
+.finance-invoice-list article{padding:17px;border-radius:14px}
+.finance-invoice-heading strong{font:700 14px Manrope,sans-serif}
+.finance-invoice-values{padding:10px 0;border-top:1px solid var(--cp-line);border-bottom:1px solid var(--cp-line)}
+.finance-payment-form{gap:10px;padding-top:14px}
+.finance-payment-history{padding:16px;border-radius:13px;background:#f8f3ed}
+.finance-payment-history h3{font:700 13px Manrope,sans-serif}
+.finance-payment-history>div{font-size:11px}
+.contract-upload-form{background:#fffefa;border-color:#d9c7b8;border-radius:14px}
+.contract-download{padding:12px 14px;border-radius:10px;background:#f8eeeb}
+.contract-download a{font-size:11px}
+@media(max-width:720px){.finance-payment-form{grid-template-columns:1fr}.finance-contract-form button{grid-column:auto}}
