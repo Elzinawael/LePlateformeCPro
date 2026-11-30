@@ -1,0 +1,49 @@
+name: Supabase local database tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-database:
+    name: Apply migrations and verify local schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+          with:
+            version: latest
+
+      - name: Validate local Supabase configuration
+        run: supabase config validate
+
+      - name: Start isolated local Supabase stack
+        run: supabase start
+
+      - name: Apply every repository migration to the local database
+        run: supabase db reset --no-seed
+
+      - name: Check ConduiPRO V1 database invariants
+        run: supabase db query --file supabase/tests/local_migration_invariants.sql
+
+      - name: Lint local database functions
+        run: supabase db lint --fail-on error
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
