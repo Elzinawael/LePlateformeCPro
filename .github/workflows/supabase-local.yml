@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   local-database:
-    name: Apply migrations and verify local schema
+    name: Migrations, RLS and authenticated workflows
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -48,6 +48,82 @@ jobs:
       - name: Lint local database functions
         run: supabase db lint --fail-on error
 
-      - name: Stop local Supabase stack
+      - name: Install ConduiPRO dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Export only local Supabase connection details
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase status --env --output-format text > /tmp/conduipro-supabase.env
+          set -a
+          source /tmp/conduipro-supabase.env
+          set +a
+          local_url="${API_URL:-}"
+          local_public_key="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+          local_secret_key="${SECRET_KEY:-${SERVICE_ROLE_KEY:-}}"
+          test -n "$local_url"
+          test -n "$local_public_key"
+          test -n "$local_secret_key"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$local_url"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$local_public_key"
+            echo "SUPABASE_SECRET_KEY=$local_secret_key"
+          } >> "$GITHUB_ENV"
+
+      - name: Seed a temporary platform administrator and tenant-isolation fixture
+        run: node tests/e2e/seed-local-auth.mjs
+
+      - name: Build ConduiPRO against the local Supabase stack
+        run: npm run build
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start the local ConduiPRO application
+        run: |
+          nohup npm run start -- --hostname 127.0.0.1 > /tmp/conduipro-next.log 2>&1 < /dev/null &
+          echo "$!" > /tmp/conduipro-next.pid
+
+      - name: Wait for the local application
+        run: |
+          node <<'NODE'
+          const url = "http://127.0.0.1:3000/login";
+          (async () => {
+            for (let attempt = 1; attempt <= 36; attempt += 1) {
+              try {
+                const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
+                if (response.ok) {
+                  const html = await response.text();
+                  if (html.includes("Bienvenue !") && html.includes("ConduiPRO")) {
+                    console.log("Local ConduiPRO is ready.");
+                    return;
+                  }
+                }
+              } catch {}
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            throw new Error("Local ConduiPRO did not become ready. See /tmp/conduipro-next.log.");
+          })().catch((error) => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Run authenticated Admin, School and Student workflows
+        env:
+          CONDUIPRO_LOCAL_URL: http://127.0.0.1:3000
+        run: npm run test:e2e:local
+
+      - name: Stop local ConduiPRO application
+        if: always()
+        run: |
+          if [ -f /tmp/conduipro-next.pid ]; then
+            kill "$(cat /tmp/conduipro-next.pid)" 2>/dev/null || true
+          fi
+
+      - name: Stop isolated Supabase stack and remove its data
         if: always()
         run: supabase stop --no-backup
