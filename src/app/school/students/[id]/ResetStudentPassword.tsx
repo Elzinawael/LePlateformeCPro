@@ -12,6 +12,7 @@ type Credentials = {
 type ResetResult = {
   student: { id: string; firstName: string; lastName: string; contractNumber: string };
   credentials: Credentials;
+  auditLogged?: boolean;
 };
 
 export default function ResetStudentPassword({
@@ -36,6 +37,7 @@ export default function ResetStudentPassword({
     setBusy(true);
     setError("");
     setNotice("");
+    setResult(null);
     setCopied(false);
     try {
       const response = await fetch(
@@ -51,7 +53,11 @@ export default function ResetStudentPassword({
         throw new Error(payload.message ?? "La réinitialisation a échoué.");
       }
       setResult(payload as ResetResult);
-      setNotice(payload.message ?? "Le mot de passe a été réinitialisé.");
+      setNotice(
+        payload.auditLogged === false
+          ? `${payload.message ?? "Le mot de passe a été réinitialisé."} Attention : l'événement n'a pas pu être inscrit dans le journal d'audit. Signalez-le à l'administrateur de la plateforme.`
+          : payload.message ?? "Le mot de passe a été réinitialisé.",
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Une erreur est survenue.");
     } finally {
