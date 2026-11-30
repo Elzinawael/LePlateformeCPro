@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** Generates a temporary password with 144 bits of cryptographic randomness. */
 function makeInitialStudentPassword(): string {
-  return `CPro!${randomBytes(18).toString("base64url")}`;
+  return `CPro!7${randomBytes(18).toString("base64url")}`;
 }
 
 function reply(message: string, status: number, extra: Record<string, unknown> = {}) {
