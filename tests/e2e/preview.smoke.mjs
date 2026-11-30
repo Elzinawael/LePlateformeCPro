@@ -9,10 +9,11 @@ const artifactDir = "e2e-artifacts";
 test("ConduiPRO preview browser smoke scenarios", async (t) => {
   await mkdir(artifactDir, { recursive: true });
   const browser = await chromium.launch({ headless: true });
-  t.after(async () => browser.close());
-
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  t.after(async () => context.close());
+  t.after(async () => {
+    await context.close();
+    await browser.close();
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
 
