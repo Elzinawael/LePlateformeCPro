@@ -62,7 +62,7 @@ export default function CreateStudentForm({schoolCode}:{schoolCode:string}) {
         <label>Téléphone (facultatif)<input name="phone" type="tel" maxLength={40} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="514 555-0100"/></label>
         <label>Date de naissance (facultatif)<input name="date_of_birth" type="date" value={dateOfBirth} onChange={e=>setDateOfBirth(e.target.value)}/></label>
         {error&&<div className="login-error" role="alert">{error}</div>}
-        <div className="students-create-submit"><button className="primary-button" type="submit" disabled={busy}><UserPlus size={15}/>{busy?"Création du dossier et du compte…":"Créer l'élève et ses identifiants"}</button><small>Le mot de passe suit la règle du cahier de cadrage et devra être changé dès la première connexion.</small></div>
+        <div className="students-create-submit"><button className="primary-button" type="submit" disabled={busy}><UserPlus size={15}/>{busy?"Création du dossier et du compte…":"Créer l'élève et ses identifiants"}</button><small>Un mot de passe temporaire aléatoire est généré et devra être changé dès la première connexion.</small></div>
       </form>
     </section>
     {created&&<section className="created-credentials" role="status">
