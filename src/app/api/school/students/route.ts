@@ -28,14 +28,14 @@ export async function POST(request: NextRequest) {
 
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return reply("Requête invalide.", 400); }
-  const contractNumber = typeof body.contractNumber === "string" ? body.contractNumber.trim() : "";
+  const contractNumber = typeof body.contractNumber === "string" ? body.contractNumber.trim().toUpperCase() : "";
   const firstName = typeof body.firstName === "string" ? body.firstName.trim() : "";
   const lastName = typeof body.lastName === "string" ? body.lastName.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
 
-  if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{4,39}$/.test(contractNumber)
+  if (!/^[A-Z0-9][A-Z0-9-]{4,39}$/.test(contractNumber)
       || !firstName || firstName.length > 100
       || !lastName || lastName.length > 100
       || (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254))
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school || school.status !== "active") return reply("L'école est introuvable ou suspendue.", 403);
 
   const { data: duplicate, error: duplicateError } = await admin.from("students")
-    .select("id").eq("school_id", school.id).eq("contract_number", contractNumber).maybeSingle();
+    .select("id").eq("school_id", school.id).ilike("contract_number", contractNumber).maybeSingle();
   if (duplicateError) return reply("Impossible de vérifier le numéro de contrat.", 503);
   if (duplicate) return reply("Ce numéro de contrat existe déjà dans votre école.", 409);
 
