@@ -19,7 +19,7 @@ function reply(message: string, status: number, extra: Record<string, unknown> =
 
 /** Creates a temporary password with 144 bits of cryptographic randomness. */
 function makeTemporaryPassword(): string {
-  return `CPro!${randomBytes(18).toString("base64url")}`;
+  return `CPro!7${randomBytes(18).toString("base64url")}`;
 }
 
 export async function POST(
