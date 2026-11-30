@@ -39,9 +39,12 @@ export default function SetPasswordPage() {
     setBusy(true);
     try {
       const supabase=createSupabaseBrowserClient();
-      const {error:updateError}=await supabase.auth.updateUser({password});
-      if(updateError) throw updateError;
-      const finish=await fetch("/api/auth/finish-password-change",{method:"POST",cache:"no-store"});
+      const finish=await fetch("/api/auth/finish-password-change",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({password}),
+        cache:"no-store"
+      });
       const finishResult=await finish.json();
       if(!finish.ok) throw new Error(finishResult.message??"Impossible de finaliser le changement du mot de passe.");
       const {data:{user},error:userError}=await supabase.auth.getUser();
@@ -67,7 +70,7 @@ export default function SetPasswordPage() {
       {checking?<p className="login-support">Vérification de votre lien sécurisé…</p>:
       <form onSubmit={submit}>
         <label htmlFor="password">Nouveau mot de passe</label>
-        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={10} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="10 caractères minimum"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Masquer le mot de passe":"Afficher le mot de passe"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div>
+        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={10} maxLength={128} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="10 caractères minimum"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Masquer le mot de passe":"Afficher le mot de passe"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div>
         <label htmlFor="confirm-password">Confirmer le mot de passe</label>
         <div className="login-input"><LockKeyhole size={17}/><input id="confirm-password" type="password" autoComplete="new-password" required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Confirmer le mot de passe"/></div>
         {error&&<div className="login-error" role="alert">{error}</div>}
