@@ -1,16 +1,12 @@
-import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
 import { makeStudentLoginEmail } from "@/lib/auth/identifiers";
+import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-/** Generates a temporary password with 144 bits of cryptographic randomness. */
-function makeInitialStudentPassword(): string {
-  return `CPro!7${randomBytes(18).toString("base64url")}`;
-}
 
 function reply(message: string, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ message, ...extra }, {
@@ -67,7 +63,7 @@ export async function POST(request: NextRequest) {
   let password: string;
   try {
     loginEmail = makeStudentLoginEmail(school.school_code, contractNumber);
-    password = makeInitialStudentPassword();
+    password = makeTemporaryPassword();
   } catch {
     return reply("Le code de l'école ou le numéro de contrat est invalide.", 400);
   }
