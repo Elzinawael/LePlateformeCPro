@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 
 type Credentials = {
   schoolCode: string;
@@ -83,7 +83,7 @@ export default function ResetStudentPassword({
     <div className="reset-student-access">
       <div>
         <strong>Réinitialiser le mot de passe</strong>
-        <p>Générez un nouvel accès temporaire. L'élève devra choisir son propre mot de passe à sa prochaine connexion.</p>
+        <p>Générez un nouvel accès temporaire. L&apos;élève devra choisir son propre mot de passe à sa prochaine connexion.</p>
       </div>
       <button
         type="button"
