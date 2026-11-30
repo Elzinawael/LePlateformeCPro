@@ -19,7 +19,10 @@ Cette checklist sert à vérifier les parcours de la première version après d�
 
 - [ ] Créer un élève avec un numéro de contrat unique.
 - [ ] Vérifier que la fiche élève, le profil Auth et les progressions de formation sont créés.
-- [ ] Vérifier que la réponse affiche code école, numéro de contrat et mot de passe initial.
+- [ ] Vérifier que la réponse affiche code école, numéro de contrat et mot de passe initial aléatoire (non dérivé du numéro de contrat), une seule fois.
+- [ ] Se connecter avec le mot de passe temporaire et confirmer que le changement est imposé avant l’accès au portail.
+- [ ] Vérifier qu’un appel de finalisation sans nouveau mot de passe ou avec moins de 10 caractères est refusé.
+- [ ] Définir un nouveau mot de passe valide, vérifier l’accès au portail, puis confirmer que l’ancien mot de passe temporaire ne fonctionne plus.
 - [ ] Tenter de créer le même numéro de contrat une deuxième fois : l'opération doit être refusée.
 - [ ] Ouvrir le dossier détaillé de l'élève.
 - [ ] Modifier ses coordonnées et confirmer la persistance après rechargement.
