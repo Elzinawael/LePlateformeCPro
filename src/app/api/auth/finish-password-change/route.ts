@@ -70,17 +70,9 @@ export async function POST(request: NextRequest) {
     return reply("Le changement du mot de passe n’a pas pu être finalisé. Réessayez ou reconnectez-vous.", 503);
   }
 
-  try {
-    const { error: refreshError } = await supabase.auth.refreshSession();
-    if (refreshError) {
-      console.error("[auth/finish-password-change] session refresh failed", safeErrorDetails(refreshError));
-      return reply("Le mot de passe a été mis à jour, mais la session doit être renouvelée. Reconnectez-vous.", 503);
-    }
-    return NextResponse.json({ ok: true }, {
-      headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache" },
-    });
-  } catch (cause) {
-    console.error("[auth/finish-password-change] session refresh threw", safeErrorDetails(cause));
-    return reply("Le mot de passe a été mis à jour, mais la session doit être renouvelée. Reconnectez-vous.", 503);
-  }
+  // Updating a password through the Admin API revokes the current session.
+  // The browser signs in again with the new password after this response.
+  return NextResponse.json({ ok: true }, {
+    headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache" },
+  });
 }
