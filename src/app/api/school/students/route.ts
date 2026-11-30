@@ -3,7 +3,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
 import { makeStudentLoginEmail } from "@/lib/auth/identifiers";
-import { makeTemporaryPassword } from "@/lib/auth/temporary-password.cjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
