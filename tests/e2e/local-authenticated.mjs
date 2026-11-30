@@ -56,7 +56,7 @@ test("authenticated Admin → School → Student workflows use the isolated Supa
   const schoolEmail = "owner.e2e@example.test";
   await adminPage.getByLabel("Nom de l'école").fill(schoolName);
   await adminPage.getByLabel("Prénom du propriétaire").fill("Élodie");
-  await adminPage.getByLabel("Nom du propriétaire").fill("Test");
+  await adminPage.getByLabel("Nom du propriétaire", { exact: true }).fill("Test");
   await adminPage.getByLabel("Courriel de connexion").fill(schoolEmail);
   await adminPage.getByLabel("Téléphone (facultatif)").fill("5145550101");
   await adminPage.getByRole("button", { name: /Créer l'école et son accès/ }).click();
