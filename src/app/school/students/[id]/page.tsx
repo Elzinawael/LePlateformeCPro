@@ -1,9 +1,10 @@
-import { ArrowLeft,BookOpen,CarFront,CheckCircle2,FileCheck2,GraduationCap,UserRound } from "lucide-react";
+import { ArrowLeft,BookOpen,CarFront,CheckCircle2,FileCheck2,GraduationCap,KeyRound,UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { advanceStudentPhase,updateStudentModuleProgress } from "@/app/actions/progress";
 import { recordStudentPayment,saveStudentContract,updateStudentDetails,uploadStudentContract } from "@/app/actions/finance";
+import ResetStudentPassword from "./ResetStudentPassword";
 
 export const dynamic="force-dynamic";
 
@@ -147,6 +148,12 @@ export default async function StudentRecordPage({
     <span className={student.status==="active"?"account-active":"account-pending"}>{student.status==="active"?"Actif":student.status}</span>
    </div>
    {notice&&<div className="student-notice" role="status">{notice}</div>}
+   <section className="students-list-panel">
+    <div className="panel-head"><div><h2>Accès au portail élève</h2><p>Gérez les identifiants de connexion de cet élève.</p></div><KeyRound size={18}/></div>
+    {student.user_id
+      ?<ResetStudentPassword studentId={student.id} studentName={[student.first_name,student.last_name].filter(Boolean).join(" ")}/>
+      :<p className="empty-state">Aucun compte de connexion n’est associé à ce dossier. Créez ou liez d’abord un accès élève.</p>}
+   </section>
    <section className="student-record-stats">
     <article><BookOpen size={18}/><strong>{completedTheory}/{modules.length}</strong><small>Modules théoriques terminés</small></article>
     <article><CarFront size={18}/><strong>{completedPractical}/{lessons.length}</strong><small>Sorties pratiques terminées</small></article>
