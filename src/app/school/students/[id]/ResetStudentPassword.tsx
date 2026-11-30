@@ -100,7 +100,7 @@ export default function ResetStudentPassword({
 
     {result && <div className="created-credentials" role="status" aria-live="polite">
       <div><Check size={17} /><strong>Nouvel accès temporaire généré</strong></div>
-      <p>{notice} Copiez ces informations et transmettez-les à l'élève par un canal sécurisé. Le mot de passe ne sera pas conservé dans le dossier.</p>
+      <p>{notice} Copiez ces informations et transmettez-les à l&apos;élève par un canal sécurisé. Le mot de passe ne sera pas conservé dans le dossier.</p>
       <dl>
         <dt>Code école</dt><dd>{result.credentials.schoolCode}</dd>
         <dt>Numéro de contrat</dt><dd>{result.credentials.contractNumber}</dd>
